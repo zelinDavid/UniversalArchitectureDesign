@@ -1,0 +1,16 @@
+{
+    "name": "Game.HotUpdate",
+    "rootNamespace": "Game.HotUpdate",
+    "references": [
+        "Game.AOT"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

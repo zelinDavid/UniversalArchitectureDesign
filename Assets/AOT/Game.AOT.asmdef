@@ -1,0 +1,16 @@
+{
+    "name": "Game.AOT",
+    "rootNamespace": "Game.AOT",
+    "references": [
+        "UnityWebSocket.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
