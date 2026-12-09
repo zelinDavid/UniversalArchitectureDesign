@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Shader_Avatar
+  m_EditorClassIdentifier: 
+  m_GroupName: Shader_Avatar
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 98a66842ea4bddf4c8e9c4d0acd3dce3
+  m_SerializeEntries:
+  - m_GUID: c0fc5fcd6f395c94083629e334eeecf5
+    m_Address: Shader_Avatar
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:Shader
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 7b381503e0bebfe4db76cd75c955942e, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 3622a5ee955212c41beee15e4db9498b, type: 2}
+    - {fileID: 11400000, guid: d627b28c3727d1742ad1c7f3dabfb447, type: 2}
+    - {fileID: 11400000, guid: f42d3d19a07cfcb4684e99c354aa6e87, type: 2}

@@ -1,0 +1,136 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1060ec3b939e4fd5b6c77009cd5b2c23, type: 3}
+  m_Name: AddressableAutoBuildConfig
+  m_EditorClassIdentifier: 
+  rules:
+  - enabled: 1
+    type: 0
+    rootPath: Assets/GameAssets/Models/Characters
+    discoveryMode: 0
+    requiredSuffix: 
+    remote: 1
+    staticContent: 0
+    maximumSourceSizeMB: 32
+  - enabled: 1
+    type: 0
+    rootPath: Assets/GameAssets/Models/Monsters
+    discoveryMode: 0
+    requiredSuffix: 
+    remote: 1
+    staticContent: 0
+    maximumSourceSizeMB: 32
+  - enabled: 1
+    type: 0
+    rootPath: Assets/GameAssets/Models/NPC
+    discoveryMode: 0
+    requiredSuffix: 
+    remote: 1
+    staticContent: 0
+    maximumSourceSizeMB: 32
+  - enabled: 1
+    type: 1
+    rootPath: Assets/GameAssets/Environment
+    discoveryMode: 0
+    requiredSuffix: 
+    remote: 1
+    staticContent: 0
+    maximumSourceSizeMB: 32
+  - enabled: 1
+    type: 2
+    rootPath: Assets/GameAssets/Prefabs
+    discoveryMode: 0
+    requiredSuffix: 
+    remote: 1
+    staticContent: 0
+    maximumSourceSizeMB: 32
+  - enabled: 1
+    type: 3
+    rootPath: Assets/GameAssets/UI/Prefabs
+    discoveryMode: 0
+    requiredSuffix: 
+    remote: 1
+    staticContent: 0
+    maximumSourceSizeMB: 16
+  - enabled: 1
+    type: 4
+    rootPath: Assets/GameAssets/UI/Atlases
+    discoveryMode: 0
+    requiredSuffix: 
+    remote: 1
+    staticContent: 0
+    maximumSourceSizeMB: 32
+  - enabled: 1
+    type: 5
+    rootPath: Assets/GameAssets/Fonts
+    discoveryMode: 0
+    requiredSuffix: 
+    remote: 0
+    staticContent: 1
+    maximumSourceSizeMB: 32
+  - enabled: 1
+    type: 6
+    rootPath: Assets/GameAssets/VFX
+    discoveryMode: 0
+    requiredSuffix: 
+    remote: 1
+    staticContent: 0
+    maximumSourceSizeMB: 32
+  - enabled: 1
+    type: 7
+    rootPath: Assets/GameAssets/Audio
+    discoveryMode: 0
+    requiredSuffix: 
+    remote: 1
+    staticContent: 0
+    maximumSourceSizeMB: 32
+  - enabled: 1
+    type: 8
+    rootPath: Assets/GameAssets/Shaders
+    discoveryMode: 0
+    requiredSuffix: 
+    remote: 0
+    staticContent: 1
+    maximumSourceSizeMB: 32
+  - enabled: 1
+    type: 9
+    rootPath: Assets/GameAssets/Scenes
+    discoveryMode: 0
+    requiredSuffix: 
+    remote: 1
+    staticContent: 0
+    maximumSourceSizeMB: 32
+  - enabled: 1
+    type: 10
+    rootPath: Assets/GameAssets/Common
+    discoveryMode: 0
+    requiredSuffix: 
+    remote: 1
+    staticContent: 0
+    maximumSourceSizeMB: 32
+  - enabled: 1
+    type: 11
+    rootPath: Assets/Generated/HotUpdateDll
+    discoveryMode: 1
+    requiredSuffix: .dll.bytes
+    remote: 1
+    staticContent: 0
+    maximumSourceSizeMB: 16
+  deleteObsoleteManagedGroups: 1
+  failWhenSourceUnitIsOversized: 0
+  compileHotUpdateDllBeforeBuild: 1
+  developmentHotUpdateDll: 0
+  hotUpdateDllStagingRoot: Assets/Generated/HotUpdateDll
+  hotUpdateAssemblies:
+  - assemblyName: Game.HotUpdate
+    packageSubfolder: Game/HotUpdate
+    includePdbInDevelopmentBuild: 0

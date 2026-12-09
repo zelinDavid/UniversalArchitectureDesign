@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Model_YMKJBox
+  m_EditorClassIdentifier: 
+  m_GroupName: Model_YMKJBox
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 47543cf39e94a1d45ade1b986405e0b6
+  m_SerializeEntries:
+  - m_GUID: f037f23f935513049ba74724d9076b81
+    m_Address: __managed/Model_YMKJBox/f037f23f935513049ba74724d9076b81
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:Model
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4161006a392f8944e91f9f64bb58f2eb
+    m_Address: __managed/Model_YMKJBox/4161006a392f8944e91f9f64bb58f2eb
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:Model
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b449b8808da92c44b87861fcef2eb159
+    m_Address: Model_YMKJBox
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:Model
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 309786c090a02e544a2b7440cd46f562
+    m_Address: __managed/Model_YMKJBox/309786c090a02e544a2b7440cd46f562
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:Model
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 7b381503e0bebfe4db76cd75c955942e, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 36a3863bf8f8a6c45a744205bcb1fbab, type: 2}
+    - {fileID: 11400000, guid: a53db8dc0da12184dbb39f7f96ec4fcf, type: 2}
+    - {fileID: 11400000, guid: 399c86e179c8ee745b756d909f3ca094, type: 2}

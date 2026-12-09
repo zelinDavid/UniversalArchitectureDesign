@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Prefab_Male
+  m_EditorClassIdentifier: 
+  m_GroupName: Prefab_Male
+  m_Data:
+    m_SerializedData: []
+  m_GUID: f803f508b8e71f34e8aa2b78e892ee1b
+  m_SerializeEntries:
+  - m_GUID: 1e35e368a790f374696c7d7c38066763
+    m_Address: Prefab_Male
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:Prefab
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 7b381503e0bebfe4db76cd75c955942e, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: dcc38507072f29447889145982dafeb7, type: 2}
+    - {fileID: 11400000, guid: 1cb08130503216c4e89c957eb4a6c394, type: 2}
+    - {fileID: 11400000, guid: 524b5f5a65691db468e27b9f0bf2afc5, type: 2}

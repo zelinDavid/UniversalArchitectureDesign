@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: VFX_ParticleLizi
+  m_EditorClassIdentifier: 
+  m_GroupName: VFX_ParticleLizi
+  m_Data:
+    m_SerializedData: []
+  m_GUID: b45e31916ce40b047b15855c0104e0a4
+  m_SerializeEntries:
+  - m_GUID: b70505139b4456e4f8482d4a6039fb1f
+    m_Address: __managed/VFX_ParticleLizi/b70505139b4456e4f8482d4a6039fb1f
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:VFX
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 731846c29a11ec646a7c05dd44448e26
+    m_Address: VFX_ParticleLizi
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:VFX
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6241d6c15ad76d34a844b7d07dace1be
+    m_Address: __managed/VFX_ParticleLizi/6241d6c15ad76d34a844b7d07dace1be
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:VFX
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 7b381503e0bebfe4db76cd75c955942e, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: b4fdf938afc43b842b745c099aef2446, type: 2}
+    - {fileID: 11400000, guid: 9e640390fb7b1b04a89380e4a82312b8, type: 2}
+    - {fileID: 11400000, guid: d8d0edb45fcfcf84b8ff755803cc7565, type: 2}

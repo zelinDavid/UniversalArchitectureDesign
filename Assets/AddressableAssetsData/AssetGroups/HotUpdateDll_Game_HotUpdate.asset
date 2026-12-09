@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: HotUpdateDll_Game_HotUpdate
+  m_EditorClassIdentifier: 
+  m_GroupName: HotUpdateDll_Game_HotUpdate
+  m_Data:
+    m_SerializedData: []
+  m_GUID: cd66dba19f5245d47b365c9c39327c70
+  m_SerializeEntries:
+  - m_GUID: 119631698b723024aae7b307e8d20912
+    m_Address: HotUpdateDll_Game_HotUpdate
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:HotUpdateDll
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 7b381503e0bebfe4db76cd75c955942e, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: f6247c8ab7407cb49976fa68785d93fd, type: 2}
+    - {fileID: 11400000, guid: 1e10b5815d43962448770f818a22b72d, type: 2}
+    - {fileID: 11400000, guid: 6345a7cef3f5cfc47af27481feabaf90, type: 2}

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Audio_SFX
+  m_EditorClassIdentifier: 
+  m_GroupName: Audio_SFX
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 48228b8eb4103054292c14b6fad12799
+  m_SerializeEntries:
+  - m_GUID: 95cccfc288a277545a8e041a2b7394c2
+    m_Address: Audio_SFX
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:Audio
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 7b381503e0bebfe4db76cd75c955942e, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 760393ac706aa2e45bc2826168ee0cbe, type: 2}
+    - {fileID: 11400000, guid: d5f49400746b3c64cabf1749df14c6c6, type: 2}
+    - {fileID: 11400000, guid: 66bbf023ed301ed43b8d1cca45dd7434, type: 2}

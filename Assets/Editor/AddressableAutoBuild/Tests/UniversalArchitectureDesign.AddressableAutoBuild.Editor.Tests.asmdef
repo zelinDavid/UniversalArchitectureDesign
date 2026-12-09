@@ -1,0 +1,21 @@
+{
+    "name": "UniversalArchitectureDesign.AddressableAutoBuild.Editor.Tests",
+    "rootNamespace": "UniversalArchitectureDesign.Editor.AddressableAutoBuild.Tests",
+    "references": [
+        "UniversalArchitectureDesign.AddressableAutoBuild.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false,
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ]
+}

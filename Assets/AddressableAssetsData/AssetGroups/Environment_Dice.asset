@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Environment_Dice
+  m_EditorClassIdentifier: 
+  m_GroupName: Environment_Dice
+  m_Data:
+    m_SerializedData: []
+  m_GUID: f9b3e38ae5b13ae4bb82f3dbb2c27b6e
+  m_SerializeEntries:
+  - m_GUID: 0ab75822adb39ab4aa91b9009cb0ab47
+    m_Address: __managed/Environment_Dice/0ab75822adb39ab4aa91b9009cb0ab47
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:Environment
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: beb9986aa8a94364f94bb129246cc93a
+    m_Address: __managed/Environment_Dice/beb9986aa8a94364f94bb129246cc93a
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:Environment
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f41e34a307bd9fe4a81d210a4039ac23
+    m_Address: __managed/Environment_Dice/f41e34a307bd9fe4a81d210a4039ac23
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:Environment
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b59b17bd0b936bc48a60fcc6292fd0f8
+    m_Address: Environment_Dice
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:Environment
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4c51bcb5dd870f84aa49f4b8667bec9c
+    m_Address: __managed/Environment_Dice/4c51bcb5dd870f84aa49f4b8667bec9c
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:Environment
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b5c23fd6b3346c74fbf55bf3681a21bf
+    m_Address: __managed/Environment_Dice/b5c23fd6b3346c74fbf55bf3681a21bf
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:Environment
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d56f407539ae3404584d9a1d966e2746
+    m_Address: __managed/Environment_Dice/d56f407539ae3404584d9a1d966e2746
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:Environment
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 06c8d8c07bd231e44ba3db7f983a1b27
+    m_Address: __managed/Environment_Dice/06c8d8c07bd231e44ba3db7f983a1b27
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:Environment
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 7b381503e0bebfe4db76cd75c955942e, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: cb3cfddddbe9fe1409747084c1fed1bd, type: 2}
+    - {fileID: 11400000, guid: 6988b3ddc1e37ac4aba84c83c27883f0, type: 2}
+    - {fileID: 11400000, guid: 4c8079d26fe419a4db6091befce34b8c, type: 2}

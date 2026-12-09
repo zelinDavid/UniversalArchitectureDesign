@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: UI_IconOnMap
+  m_EditorClassIdentifier: 
+  m_GroupName: UI_IconOnMap
+  m_Data:
+    m_SerializedData: []
+  m_GUID: dd1e9aa851bf9c547bd91acb2ed52713
+  m_SerializeEntries:
+  - m_GUID: 42f1e7e82432dc7438f946fc655dbf11
+    m_Address: UI_IconOnMap
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:UI
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 7b381503e0bebfe4db76cd75c955942e, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 7ac4de8dfa7f2034f8bb9bb01cee0d7a, type: 2}
+    - {fileID: 11400000, guid: 3d006fc555522ae47ab4f96dcdb7d7cf, type: 2}
+    - {fileID: 11400000, guid: 5e6dfcab363b0c14db8d2b8f8db0705e, type: 2}

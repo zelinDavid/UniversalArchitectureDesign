@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Atlas_Mutual
+  m_EditorClassIdentifier: 
+  m_GroupName: Atlas_Mutual
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 88c78170f643e6245866ef10e6858fae
+  m_SerializeEntries:
+  - m_GUID: 445b9de66443a46488e2cc6e905a78b3
+    m_Address: __managed/Atlas_Mutual/445b9de66443a46488e2cc6e905a78b3
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:Atlas
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 481057d8014e9f64a86cde5695cfaa53
+    m_Address: __managed/Atlas_Mutual/481057d8014e9f64a86cde5695cfaa53
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:Atlas
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f36847c5e321b674893174f38d725366
+    m_Address: Atlas_Mutual
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:Atlas
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 7b381503e0bebfe4db76cd75c955942e, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 88a18a610858b7942bf40ce3e02afcc1, type: 2}
+    - {fileID: 11400000, guid: 7236f34b5a72c6c42b743e89be81db7f, type: 2}
+    - {fileID: 11400000, guid: c8aa450e48f814f4498392b8d44e6885, type: 2}

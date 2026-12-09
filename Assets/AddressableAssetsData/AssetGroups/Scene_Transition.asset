@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Scene_Transition
+  m_EditorClassIdentifier: 
+  m_GroupName: Scene_Transition
+  m_Data:
+    m_SerializedData: []
+  m_GUID: bc57f5f3ef2cdb440a2c2452dbc730d7
+  m_SerializeEntries:
+  - m_GUID: b754b8443a567d040b44041f67c46b06
+    m_Address: Scene_Transition
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - managed
+    - type:Scene
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 7b381503e0bebfe4db76cd75c955942e, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 34618e56fae07244399779ea08f0633f, type: 2}
+    - {fileID: 11400000, guid: 6be4ec7fade1a764084d71ce58f1fc96, type: 2}
+    - {fileID: 11400000, guid: 7c843ffebf0527644bd0d895177142a5, type: 2}
