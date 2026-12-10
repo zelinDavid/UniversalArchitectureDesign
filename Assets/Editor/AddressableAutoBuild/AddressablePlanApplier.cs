@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Game.AOT.Addressable;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Settings;
@@ -26,6 +27,8 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
 
             ConfigureRemoteCatalog(settings, plan.groups.Any(group => group.remote));
             settings.AddLabel(ManagedLabel, false);
+            if (plan.groups.Any(group => group.mustDownload))
+                settings.AddLabel(AddressableLabels.MustDownload, false);
             foreach (var typeToken in plan.groups.Select(group => group.typeToken).Distinct())
                 settings.AddLabel(TypeLabel(typeToken), false);
 
@@ -135,6 +138,10 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
 
         private static void ConfigureRemoteCatalog(AddressableAssetSettings settings, bool hasRemoteGroups)
         {
+            // 手动更新模式：启动期 Addressables 初始化不联网，远端 catalog 的检查/更新由
+            // 入口场景的启动逻辑（Game.AOT.Boot.AddressablesBootFlow）显式驱动。
+            settings.DisableCatalogUpdateOnStartup = true;
+
             if (!hasRemoteGroups)
                 return;
 
@@ -190,6 +197,7 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
                 entry.address = planned.address;
                 entry.SetLabel(ManagedLabel, true, false, false);
                 entry.SetLabel(TypeLabel(desired.typeToken), true, false, false);
+                entry.SetLabel(AddressableLabels.MustDownload, desired.mustDownload, false, false);
             }
         }
 

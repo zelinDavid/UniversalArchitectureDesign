@@ -20,6 +20,7 @@ MonoBehaviour:
     requiredSuffix: 
     remote: 1
     staticContent: 0
+    mustDownload: 0
     maximumSourceSizeMB: 32
   - enabled: 1
     type: 0
@@ -28,6 +29,7 @@ MonoBehaviour:
     requiredSuffix: 
     remote: 1
     staticContent: 0
+    mustDownload: 0
     maximumSourceSizeMB: 32
   - enabled: 1
     type: 0
@@ -36,6 +38,7 @@ MonoBehaviour:
     requiredSuffix: 
     remote: 1
     staticContent: 0
+    mustDownload: 0
     maximumSourceSizeMB: 32
   - enabled: 1
     type: 1
@@ -44,6 +47,7 @@ MonoBehaviour:
     requiredSuffix: 
     remote: 1
     staticContent: 0
+    mustDownload: 0
     maximumSourceSizeMB: 32
   - enabled: 1
     type: 2
@@ -52,6 +56,7 @@ MonoBehaviour:
     requiredSuffix: 
     remote: 1
     staticContent: 0
+    mustDownload: 0
     maximumSourceSizeMB: 32
   - enabled: 1
     type: 3
@@ -60,6 +65,7 @@ MonoBehaviour:
     requiredSuffix: 
     remote: 1
     staticContent: 0
+    mustDownload: 0
     maximumSourceSizeMB: 16
   - enabled: 1
     type: 4
@@ -68,6 +74,7 @@ MonoBehaviour:
     requiredSuffix: 
     remote: 1
     staticContent: 0
+    mustDownload: 1
     maximumSourceSizeMB: 32
   - enabled: 1
     type: 5
@@ -76,6 +83,7 @@ MonoBehaviour:
     requiredSuffix: 
     remote: 0
     staticContent: 1
+    mustDownload: 0
     maximumSourceSizeMB: 32
   - enabled: 1
     type: 6
@@ -84,6 +92,7 @@ MonoBehaviour:
     requiredSuffix: 
     remote: 1
     staticContent: 0
+    mustDownload: 0
     maximumSourceSizeMB: 32
   - enabled: 1
     type: 7
@@ -92,6 +101,7 @@ MonoBehaviour:
     requiredSuffix: 
     remote: 1
     staticContent: 0
+    mustDownload: 0
     maximumSourceSizeMB: 32
   - enabled: 1
     type: 8
@@ -100,6 +110,7 @@ MonoBehaviour:
     requiredSuffix: 
     remote: 0
     staticContent: 1
+    mustDownload: 1
     maximumSourceSizeMB: 32
   - enabled: 1
     type: 9
@@ -108,6 +119,7 @@ MonoBehaviour:
     requiredSuffix: 
     remote: 1
     staticContent: 0
+    mustDownload: 0
     maximumSourceSizeMB: 32
   - enabled: 1
     type: 10
@@ -116,6 +128,7 @@ MonoBehaviour:
     requiredSuffix: 
     remote: 1
     staticContent: 0
+    mustDownload: 0
     maximumSourceSizeMB: 32
   - enabled: 1
     type: 11
@@ -124,6 +137,7 @@ MonoBehaviour:
     requiredSuffix: .dll.bytes
     remote: 1
     staticContent: 0
+    mustDownload: 1
     maximumSourceSizeMB: 16
   deleteObsoleteManagedGroups: 1
   failWhenSourceUnitIsOversized: 0

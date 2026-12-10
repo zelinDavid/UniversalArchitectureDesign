@@ -58,6 +58,7 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
         public long sourceSizeBytes;
         public bool remote;
         public bool staticContent;
+        public bool mustDownload;
         public List<AddressableAutoBuildEntryReport> entries = new List<AddressableAutoBuildEntryReport>();
     }
 
@@ -279,7 +280,8 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
                     sourcePath = group.sourcePath,
                     sourceSizeBytes = group.sourceSizeBytes,
                     remote = group.remote,
-                    staticContent = group.staticContent
+                    staticContent = group.staticContent,
+                    mustDownload = group.mustDownload
                 };
                 foreach (var entry in group.entries)
                 {

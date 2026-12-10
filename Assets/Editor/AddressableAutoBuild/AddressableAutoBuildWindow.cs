@@ -157,7 +157,8 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
                 {
                     EditorGUILayout.LabelField(group.name, EditorStyles.boldLabel);
                     EditorGUILayout.LabelField("来源", group.sourcePath);
-                    EditorGUILayout.LabelField("策略", group.remote ? "Remote" : "Local");
+                    EditorGUILayout.LabelField("策略", (group.remote ? "Remote" : "Local") +
+                                              (group.mustDownload ? " / mustDownload" : string.Empty));
                     EditorGUILayout.LabelField("大小", (group.sourceSizeBytes / 1024d / 1024d).ToString("0.##") + " MB");
                     foreach (var entry in group.entries)
                     {

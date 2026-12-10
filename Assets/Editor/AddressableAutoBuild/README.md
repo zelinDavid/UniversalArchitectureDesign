@@ -13,6 +13,8 @@
 - HotUpdateDll 使用 DLL 所在目录相对暂存根目录的完整路径，例如 `HotUpdateDll_Game_Battle`。同一目录包含多个 DLL 时，Address 会追加程序集名。
 - Bundle 文件固定命名为 `<group>.bundle`，不包含 `assets_all` 或内容 Hash。发布端必须按版本目录隔离，并保留仍可能被旧 Catalog 引用的历史版本目录。
 - 存在 Remote Group 时，工具自动启用 `Build Remote Catalog`，并将 Remote Catalog 的 Build/Load Path 绑定到 Profile 的 `Remote.BuildPath` / `Remote.LoadPath`。
+- 工具同时把 `Disable Catalog Update On Startup` 固定为 `true`（手动更新模式）：运行时不隐式联网，远端 catalog 的检查/更新由入口场景（`Assets/Scenes/Launch.unity` → `Game.AOT.Boot.BootEntry`）显式驱动。
+- 规则的 `mustDownload` 开关表示"启动阶段必须下载完成"。1.21.21 的 Group 不支持组级标签，所以同步时会写到该组内所有 Entry 的 `mustDownload` 标签上；取消勾选会移除该标签。运行时只按这个标签下载，其余资源保持懒加载。该开关只允许用在 Remote 规则上，本地规则勾选会在预览阶段报错。
 - Remote 发布源仍保留在 Profile 的 `Remote.BuildPath`。成功构建后，Bundle、`catalog_<version>.json` 与对应 `.hash` 会一并镜像到 `Assets/StreamingAssets/AddressableSeed/<BuildTarget>/Remote`，用于随 APK 分发。
 - `Assets/StreamingAssets/AddressableSeed/<BuildTarget>/seed_manifest.json` 记录每个种子文件的远程 URL、相对路径、大小和 SHA-256，启动阶段可据此复制并校验到沙盒。`addressables_content_state.bin` 是编辑器增量构建状态文件，不会进入 APK。
 

@@ -40,6 +40,9 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
                 if (rule == null || !rule.enabled)
                     continue;
 
+                if (rule.mustDownload && !rule.remote)
+                    plan.errors.Add($"mustDownload 只能用于 Remote 规则：{rule.rootPath}（本地资源随包体分发，无需下载）");
+
                 var rootPath = GetEffectiveRoot(config, rule);
                 if (!AssetDatabase.IsValidFolder(rootPath))
                 {
@@ -122,6 +125,7 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
                 typeToken = AddressableNamingUtility.GetTypeToken(rule.type),
                 remote = rule.remote,
                 staticContent = rule.staticContent,
+                mustDownload = rule.mustDownload,
                 maximumSourceSizeMB = Mathf.Max(1f, rule.maximumSourceSizeMB),
                 sourceSizeBytes = CalculateSourceSize(assetPaths)
             };

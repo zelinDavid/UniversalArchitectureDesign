@@ -38,6 +38,8 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
         public string requiredSuffix = string.Empty;
         public bool remote = true;
         public bool staticContent;
+        [Tooltip("启动阶段必须下载完成。同步 Group 时会写到组内所有 Entry 的 mustDownload 标签上，仅供 Remote 规则使用。")]
+        public bool mustDownload;
         [Min(1f)] public float maximumSourceSizeMB = 32f;
     }
 
@@ -99,7 +101,7 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
                 Rule(AddressableResourceType.Environment, "Assets/GameAssets/Environment"),
                 Rule(AddressableResourceType.Prefab, "Assets/GameAssets/Prefabs"),
                 Rule(AddressableResourceType.UI, "Assets/GameAssets/UI/Prefabs", 16f),
-                Rule(AddressableResourceType.Atlas, "Assets/GameAssets/UI/Atlases"),
+                Rule(AddressableResourceType.Atlas, "Assets/GameAssets/UI/Atlases", mustDownload: true),
                 Rule(AddressableResourceType.Font, "Assets/GameAssets/Fonts"),
                 Rule(AddressableResourceType.VFX, "Assets/GameAssets/VFX"),
                 Rule(AddressableResourceType.Audio, "Assets/GameAssets/Audio"),
@@ -114,12 +116,17 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
                     requiredSuffix = ".dll.bytes",
                     remote = true,
                     staticContent = false,
+                    mustDownload = true,
                     maximumSourceSizeMB = 16f
                 }
             };
         }
 
-        private static AddressableResourceRule Rule(AddressableResourceType type, string path, float maxSizeMB = 32f)
+        private static AddressableResourceRule Rule(
+            AddressableResourceType type,
+            string path,
+            float maxSizeMB = 32f,
+            bool mustDownload = false)
         {
             return new AddressableResourceRule
             {
@@ -127,7 +134,8 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
                 rootPath = path,
                 maximumSourceSizeMB = maxSizeMB,
                 remote = type != AddressableResourceType.Shader && type != AddressableResourceType.Font,
-                staticContent = type == AddressableResourceType.Shader || type == AddressableResourceType.Font
+                staticContent = type == AddressableResourceType.Shader || type == AddressableResourceType.Font,
+                mustDownload = mustDownload
             };
         }
 

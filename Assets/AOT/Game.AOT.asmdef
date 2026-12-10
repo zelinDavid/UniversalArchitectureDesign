@@ -2,7 +2,9 @@
     "name": "Game.AOT",
     "rootNamespace": "Game.AOT",
     "references": [
-        "UnityWebSocket.Runtime"
+        "UnityWebSocket.Runtime",
+        "Unity.Addressables",
+        "Unity.ResourceManager"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

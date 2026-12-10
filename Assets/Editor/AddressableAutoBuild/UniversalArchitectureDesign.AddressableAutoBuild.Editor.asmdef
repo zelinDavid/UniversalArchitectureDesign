@@ -2,6 +2,7 @@
     "name": "UniversalArchitectureDesign.AddressableAutoBuild.Editor",
     "rootNamespace": "UniversalArchitectureDesign.Editor.AddressableAutoBuild",
     "references": [
+        "Game.AOT",
         "Unity.Addressables",
         "Unity.Addressables.Editor",
         "Unity.ResourceManager",
