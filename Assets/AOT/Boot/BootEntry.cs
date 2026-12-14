@@ -30,10 +30,34 @@ namespace Game.AOT.Boot
         [Min(0f)]
         public float retryDelaySeconds = 2f;
 
+        [Header("远端地址（测试接口）")]
+        [Tooltip("启用后向远端地址 Provider 要前缀，与 location 里的文件名拼接；当前 Provider 是写死地址的测试实现。")]
+        public bool useRemoteAddress = true;
+
+        [Header("首包种子")]
+        [Tooltip("安装首包种子：把 StreamingAssets 里的远端内容种子复制到沙盒，减少首启下载。")]
+        public bool installSeed = true;
+
+        [Tooltip("种子目录（StreamingAssets 下的子目录名）。")]
+        public string seedFolder = "AddressableSeed";
+
         [Header("进度日志")]
         [Tooltip("整体进度每推进该比例打一条日志（最小 1%）。")]
         [Range(0.01f, 1f)]
         public float progressLogStep = 0.1f;
+
+        [Header("热更 dll")]
+        [Tooltip("热更程序集在 Addressables 里的地址（由 AutoBuild 的 HotUpdateDll 组生成）。")]
+        public string[] hotUpdateAssemblyAddresses = {"HotUpdateDll_Game_HotUpdate"};
+
+        [Tooltip("热更业务入口类型（反射调用；留空表示只加载不调用）。")]
+        public string hotUpdateEntryType = "Game.HotUpdate.Boot.HotUpdateEntry";
+
+        [Tooltip("热更业务入口方法名（无参静态方法）。")]
+        public string hotUpdateEntryMethod = "Run";
+
+        [Tooltip("AOT 补充元数据的 StreamingAssets 子目录（AutoBuild 写入；留空则用默认 AOTDlls）。")]
+        public string aotMetadataFolder = "AOTDlls";
 
         private bool started;
         private BootStage lastLoggedStage = BootStage.None;
@@ -59,6 +83,13 @@ namespace Game.AOT.Boot
                 catalogUpdateMaxAttempts = Mathf.Max(1, catalogUpdateMaxAttempts),
                 mustDownloadMaxAttempts = Mathf.Max(1, mustDownloadMaxAttempts),
                 retryDelaySeconds = Mathf.Max(0f, retryDelaySeconds),
+                useRemoteAddress = useRemoteAddress,
+                hotUpdateAssemblyAddresses = hotUpdateAssemblyAddresses,
+                hotUpdateEntryType = hotUpdateEntryType,
+                hotUpdateEntryMethod = hotUpdateEntryMethod,
+                aotMetadataFolder = aotMetadataFolder,
+                installSeed = installSeed,
+                seedFolder = seedFolder,
             };
             StartCoroutine(AddressablesBootFlow.Run(options));
         }

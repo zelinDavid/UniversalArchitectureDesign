@@ -29,6 +29,8 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
             settings.AddLabel(ManagedLabel, false);
             if (plan.groups.Any(group => group.mustDownload))
                 settings.AddLabel(AddressableLabels.MustDownload, false);
+            if (plan.groups.Any(group => group.loadOnBoot))
+                settings.AddLabel(AddressableLabels.LoadOnBoot, false);
             foreach (var typeToken in plan.groups.Select(group => group.typeToken).Distinct())
                 settings.AddLabel(TypeLabel(typeToken), false);
 
@@ -198,6 +200,7 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
                 entry.SetLabel(ManagedLabel, true, false, false);
                 entry.SetLabel(TypeLabel(desired.typeToken), true, false, false);
                 entry.SetLabel(AddressableLabels.MustDownload, desired.mustDownload, false, false);
+                entry.SetLabel(AddressableLabels.LoadOnBoot, desired.loadOnBoot, false, false);
             }
         }
 

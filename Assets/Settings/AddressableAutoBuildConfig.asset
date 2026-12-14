@@ -84,6 +84,7 @@ MonoBehaviour:
     remote: 0
     staticContent: 1
     mustDownload: 0
+    loadOnBoot: 1
     maximumSourceSizeMB: 32
   - enabled: 1
     type: 6
@@ -110,7 +111,7 @@ MonoBehaviour:
     requiredSuffix: 
     remote: 0
     staticContent: 1
-    mustDownload: 1
+    mustDownload: 0
     maximumSourceSizeMB: 32
   - enabled: 1
     type: 9

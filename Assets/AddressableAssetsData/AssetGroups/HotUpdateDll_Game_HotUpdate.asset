@@ -23,6 +23,7 @@ MonoBehaviour:
     m_SerializedLabels:
     - managed
     - type:HotUpdateDll
+    - mustDownload
     FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 7b381503e0bebfe4db76cd75c955942e, type: 2}

@@ -40,6 +40,8 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
         public bool staticContent;
         [Tooltip("启动阶段必须下载完成。同步 Group 时会写到组内所有 Entry 的 mustDownload 标签上，仅供 Remote 规则使用。")]
         public bool mustDownload;
+        [Tooltip("启动阶段显式加载并持有。同步 Group 时会写到组内所有 Entry 的 loadOnBoot 标签上，仅供 Local 规则使用。")]
+        public bool loadOnBoot;
         [Min(1f)] public float maximumSourceSizeMB = 32f;
     }
 
@@ -102,7 +104,7 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
                 Rule(AddressableResourceType.Prefab, "Assets/GameAssets/Prefabs"),
                 Rule(AddressableResourceType.UI, "Assets/GameAssets/UI/Prefabs", 16f),
                 Rule(AddressableResourceType.Atlas, "Assets/GameAssets/UI/Atlases", mustDownload: true),
-                Rule(AddressableResourceType.Font, "Assets/GameAssets/Fonts"),
+                Rule(AddressableResourceType.Font, "Assets/GameAssets/Fonts", loadOnBoot: true),
                 Rule(AddressableResourceType.VFX, "Assets/GameAssets/VFX"),
                 Rule(AddressableResourceType.Audio, "Assets/GameAssets/Audio"),
                 Rule(AddressableResourceType.Shader, "Assets/GameAssets/Shaders"),
@@ -118,7 +120,7 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
                     staticContent = false,
                     mustDownload = true,
                     maximumSourceSizeMB = 16f
-                }
+                },
             };
         }
 
@@ -126,7 +128,8 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
             AddressableResourceType type,
             string path,
             float maxSizeMB = 32f,
-            bool mustDownload = false)
+            bool mustDownload = false,
+            bool loadOnBoot = false)
         {
             return new AddressableResourceRule
             {
@@ -135,7 +138,8 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
                 maximumSourceSizeMB = maxSizeMB,
                 remote = type != AddressableResourceType.Shader && type != AddressableResourceType.Font,
                 staticContent = type == AddressableResourceType.Shader || type == AddressableResourceType.Font,
-                mustDownload = mustDownload
+                mustDownload = mustDownload,
+                loadOnBoot = loadOnBoot
             };
         }
 

@@ -1,7 +1,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Game.AOT.Addressable;
+using HybridCLR;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.AddressableAssets.ResourceLocators;
@@ -14,11 +16,16 @@ namespace Game.AOT.Boot
     public enum BootStage
     {
         None = 0,
-        InitializingAddressables = 1,
-        CheckingCatalogUpdates = 2,
-        UpdatingCatalogs = 3,
-        DownloadingMustDownload = 4,
-        Completed = 5,
+        LoadingAotMetadata = 1,
+        InstallingSeed = 2,
+        ResolvingRemoteAddress = 3,
+        InitializingAddressables = 4,
+        LoadingLocalResources = 5,
+        CheckingCatalogUpdates = 6,
+        UpdatingCatalogs = 7,
+        DownloadingMustDownload = 8,
+        LoadingHotUpdate = 9,
+        Completed = 10,
     }
 
     /// <summary>启动流程参数，由入口组件（BootEntry）在 Inspector 上配置。</summary>
@@ -27,6 +34,27 @@ namespace Game.AOT.Boot
         public int catalogUpdateMaxAttempts = 3;
         public int mustDownloadMaxAttempts = 3;
         public float retryDelaySeconds = 2f;
+
+        /// <summary>是否启用"服务端下发远端前缀"（当前为测试实现，写死地址；关闭则用构建时烘死地址）。</summary>
+        public bool useRemoteAddress = true;
+
+        /// <summary>是否安装首包种子（把 StreamingAssets 里的远端内容种子搬到沙盒，减少首启下载）。</summary>
+        public bool installSeed = true;
+
+        /// <summary>首包种子目录（StreamingAssets 下的子目录名）。</summary>
+        public string seedFolder = SeedInstaller.DefaultFolderName;
+
+        /// <summary>AOT 补充元数据的 StreamingAssets 子目录（AutoBuild 写入；留空则用默认 AOTDlls）。</summary>
+        public string aotMetadataFolder = AotMetadataLoader.DefaultFolderName;
+
+        /// <summary>热更程序集在 Addressables 里的地址列表。</summary>
+        public string[] hotUpdateAssemblyAddresses = {"HotUpdateDll_Game_HotUpdate"};
+
+        /// <summary>热更业务入口类型（反射调用，留空表示只加载不调用）。</summary>
+        public string hotUpdateEntryType = "Game.HotUpdate.Boot.HotUpdateEntry";
+
+        /// <summary>热更业务入口方法名（无参静态方法）。</summary>
+        public string hotUpdateEntryMethod = "Run";
     }
 
     /// <summary>启动进度快照，供 Loading UI 订阅。</summary>
@@ -50,6 +78,19 @@ namespace Game.AOT.Boot
         public bool CatalogUpdated;
         public bool MustDownloadSkipped;
         public bool MustDownloadFailed;
+        public bool LocalResourcesFailed;
+        public int LocalResourceCount;
+        public int AotMetadataCount;
+        public bool HotUpdateLoaded;
+        public int HotUpdateAssemblyCount;
+        public bool HotUpdateEntryInvoked;
+        public string HotUpdateEntryResult;
+        public bool RemoteAddressApplied;
+        public string RemoteAddress;
+        public string RemoteAddressError;
+        public bool SeedInstalled;
+        public int SeedBundleCount;
+        public string SeedError;
         public long DownloadSizeBytes;
         public long DownloadedBytes;
         public string Error;
@@ -69,14 +110,25 @@ namespace Game.AOT.Boot
     /// </summary>
     public static class AddressablesBootFlow
     {
-        private const float InitializeWeight = 0.15f;
+        private const float InitializeWeight = 0.10f;
+        private const float RemoteAddressWeight = 0.05f;
+        private const float AotWeight = 0.10f;
+        private const float SeedWeight = 0.10f;
+        private const float LocalWeight = 0.10f;
         private const float CheckWeight = 0.10f;
-        private const float UpdateWeight = 0.25f;
-        private const float DownloadWeight = 0.50f;
+        private const float UpdateWeight = 0.15f;
+        private const float DownloadWeight = 0.20f;
+        private const float HotUpdateWeight = 0.10f;
 
-        private const float CheckBase = InitializeWeight;
+        private const float AotBase = 0f;
+        private const float SeedBase = AotBase + AotWeight;
+        private const float RemoteAddressBase = SeedBase + SeedWeight;
+        private const float InitBase = RemoteAddressBase + RemoteAddressWeight;
+        private const float LocalBase = InitBase + InitializeWeight;
+        private const float CheckBase = LocalBase + LocalWeight;
         private const float UpdateBase = CheckBase + CheckWeight;
         private const float DownloadBase = UpdateBase + UpdateWeight;
+        private const float HotUpdateBase = DownloadBase + DownloadWeight;
 
         /// <summary>进度变化回调（阶段切换与下载期间每帧触发）。</summary>
         public static event Action<BootProgress> ProgressChanged;
@@ -96,6 +148,12 @@ namespace Game.AOT.Boot
         /// <summary>是否有流程正在运行。</summary>
         public static bool IsRunning { get; private set; }
 
+        /// <summary>
+        /// 启动期加载并持有的本地资源（Local 组、loadOnBoot 标签）。游戏运行期不释放，
+        /// 保证后续场景/UI 直接使用这些字体与 Shader 时已经就绪。
+        /// </summary>
+        public static AsyncOperationHandle<IList<object>> LocalResources { get; private set; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
@@ -105,6 +163,8 @@ namespace Game.AOT.Boot
             CurrentProgress = default;
             LastResult = null;
             IsRunning = false;
+            LocalResources = default;
+            HotUpdateAssemblies.Reset();
         }
 
         /// <summary>
@@ -150,14 +210,92 @@ namespace Game.AOT.Boot
             LastResult = result;
             Report(BootStage.Completed, 1f, 1f, result.Succeeded ? "启动流程完成" : "启动流程结束（存在错误）");
             Debug.Log($"[Boot] 启动流程结束：Succeeded={result.Succeeded}，CatalogUpdated={result.CatalogUpdated}，" +
+                      $"远端地址={result.RemoteAddressApplied}，种子={result.SeedInstalled}({result.SeedBundleCount})，本地资源={result.LocalResourceCount}，" +
+                      $"热更={result.HotUpdateLoaded}/{result.HotUpdateEntryInvoked}，" +
                       $"下载 {FormatBytes(result.DownloadedBytes)}，降级={result.HasWarning}");
             InvokeCompleted(result);
         }
 
         private static IEnumerator RunSteps(BootOptions options, BootResult result)
         {
-            // 1) 初始化 Addressables：只读本地 catalog/缓存，不联网。
-            Report(BootStage.InitializingAddressables, 0f, 0f, "初始化 Addressables");
+            Func<string, string> seedTransform = null;
+            Func<string, string> remoteTransform = null;
+            SeedInstallResult seed = null;
+
+            // 1) AOT 补充元数据：随 APK 放在 StreamingAssets（与出包绑定，不走 Addressables），必须早于任何热更代码。
+            yield return LoadAotMetadata(options, result);
+
+            // 2) 首包种子（第一步）：只把 StreamingAssets 里的 catalog 播种到沙盒缓存，必须在 Addressables 初始化之前。
+            //    沙盒里若已有"不同版本"的 catalog，则跳过种子、以缓存为准（不降级）。
+            //    bundle 的复制要等和远端 catalog 比对完 hash 之后再决定（见步骤 7）。
+            if (options.installSeed)
+            {
+                Report(BootStage.InstallingSeed, 0f, SeedBase, "播种首包 catalog");
+                yield return SeedInstaller.Prepare(
+                    options.seedFolder,
+                    (progress, message) => Report(BootStage.InstallingSeed, progress, SeedBase + SeedWeight * progress, message),
+                    prepared => seed = prepared);
+
+                if (seed != null && seed.Prepared)
+                    Debug.Log($"[Boot] 首包 catalog 已播种：stamp={seed.Stamp}，catalog={seed.CatalogFileCount}");
+                else if (seed != null && seed.Superseded)
+                    Debug.Log("[Boot] 沙盒 catalog 缓存比种子新，本次不使用种子。");
+                else if (seed != null && seed.Failed)
+                {
+                    result.SeedError = seed.Error;
+                    AddWarning(result, "首包种子不可用（回退下载）：" + seed.Error);
+                }
+
+                Report(BootStage.InstallingSeed, 1f, SeedBase + SeedWeight, "首包 catalog 处理完成");
+            }
+
+            // 3) 远端地址（可选，当前为测试实现）：向 Provider 要前缀，与 location 里的文件名拼接。
+            //    必须早于 InitializeAsync：catalog 的 hash/catalog 请求也会走 InternalIdTransformFunc。
+            if (options.useRemoteAddress)
+            {
+                Report(BootStage.ResolvingRemoteAddress, 0f, RemoteAddressBase, "解析远端地址");
+                var provider = RemoteAddressProvider.Provider;
+                var remoteRoot = string.Empty;
+                string resolveError = null;
+                if (provider == null)
+                {
+                    resolveError = "未配置远端地址 Provider。";
+                }
+                else
+                {
+                    try
+                    {
+                        if (!provider.TryResolve(out remoteRoot, out var error))
+                            resolveError = error ?? "Provider 返回空地址。";
+                    }
+                    catch (Exception exception)
+                    {
+                        resolveError = exception.Message;
+                    }
+                }
+
+                if (resolveError == null &&
+                    RemoteAddressResolver.TryCreateTransform(remoteRoot, out var transform, out var transformError))
+                {
+                    remoteTransform = transform;
+                    result.RemoteAddressApplied = true;
+                    result.RemoteAddress = remoteRoot.Trim().TrimEnd('/');
+                    Debug.Log($"[Boot] 远端地址重写已启用（测试接口，写死前缀）：{result.RemoteAddress}");
+                }
+                else
+                {
+                    result.RemoteAddressError = resolveError ?? "远端前缀校验失败。";
+                    AddWarning(result, "远端地址不可用，继续使用构建时烘死的地址：" + result.RemoteAddressError);
+                }
+
+                Report(BootStage.ResolvingRemoteAddress, 1f, RemoteAddressBase + RemoteAddressWeight, "解析远端地址");
+            }
+
+            // 4) 安装地址改写链（此时只有服务端前缀；种子映射在 catalog 比对完成后追加）。
+            InstallAddressTransform(seedTransform, remoteTransform);
+
+            // 4) 初始化 Addressables：只读本地 catalog/缓存，不联网。
+            Report(BootStage.InitializingAddressables, 0f, InitBase, "初始化 Addressables");
             AsyncOperationHandle<IResourceLocator> initHandle = default;
             try
             {
@@ -169,7 +307,7 @@ namespace Game.AOT.Boot
                 yield break;
             }
 
-            yield return Wait(initHandle, BootStage.InitializingAddressables, 0f, InitializeWeight, "初始化 Addressables");
+            yield return Wait(initHandle, BootStage.InitializingAddressables, InitBase, InitializeWeight, "初始化 Addressables");
             var initSucceeded = initHandle.Status == AsyncOperationStatus.Succeeded;
             var initError = initHandle.OperationException;
             Release(initHandle);
@@ -177,6 +315,80 @@ namespace Game.AOT.Boot
             {
                 result.Error = "Addressables 初始化失败：" + DescribeError(initError);
                 yield break;
+            }
+
+            // 5) 加载并持有本地启动资源（Local 组，loadOnBoot 标签）。
+            //    必须在远端 catalog 比较/更新之前完成：UpdateCatalogs 会原地替换 locator，
+            //    之后再按地址取本地资源可能落到与包内不一致的路径上。
+            Report(BootStage.LoadingLocalResources, 0f, LocalBase, "加载本地启动资源");
+            AsyncOperationHandle<IList<IResourceLocation>> localLocationHandle = default;
+            try
+            {
+                localLocationHandle = Addressables.LoadResourceLocationsAsync(AddressableLabels.LoadOnBoot, typeof(object));
+            }
+            catch (Exception exception)
+            {
+                result.LocalResourcesFailed = true;
+                AddWarning(result, "查询本地启动资源失败：" + exception.Message);
+            }
+
+            if (localLocationHandle.IsValid())
+            {
+                yield return Wait(localLocationHandle, BootStage.LoadingLocalResources, LocalBase, LocalWeight, "查询本地启动资源");
+                if (localLocationHandle.Status != AsyncOperationStatus.Succeeded)
+                {
+                    result.LocalResourcesFailed = true;
+                    AddWarning(result, "查询本地启动资源失败：" + DescribeError(localLocationHandle.OperationException));
+                }
+                else if (localLocationHandle.Result == null || localLocationHandle.Result.Count == 0)
+                {
+                    Report(BootStage.LoadingLocalResources, 1f, LocalBase + LocalWeight, "没有 loadOnBoot 本地资源");
+                    Debug.Log("[Boot] 没有 loadOnBoot 标签的本地资源，跳过本地预加载。");
+                }
+                else
+                {
+                    var localLocations = localLocationHandle.Result;
+                    var requestCount = localLocations.Count;
+                    AsyncOperationHandle<IList<object>> localLoadHandle = default;
+                    try
+                    {
+                        localLoadHandle = Addressables.LoadAssetsAsync<object>(localLocations, null);
+                    }
+                    catch (Exception exception)
+                    {
+                        result.LocalResourcesFailed = true;
+                        AddWarning(result, "加载本地启动资源失败：" + exception.Message);
+                    }
+
+                    if (localLoadHandle.IsValid())
+                    {
+                        while (!localLoadHandle.IsDone)
+                        {
+                            var percent = Mathf.Clamp01(localLoadHandle.PercentComplete);
+                            Report(BootStage.LoadingLocalResources, percent, LocalBase + LocalWeight * percent,
+                                $"加载本地启动资源（{requestCount} 项）");
+                            yield return null;
+                        }
+
+                        if (localLoadHandle.Status == AsyncOperationStatus.Succeeded)
+                        {
+                            // 持有不释放：后续场景/UI 直接使用，且不受 catalog 更新影响。
+                            LocalResources = localLoadHandle;
+                            result.LocalResourceCount = localLoadHandle.Result != null ? localLoadHandle.Result.Count : requestCount;
+                            Report(BootStage.LoadingLocalResources, 1f, LocalBase + LocalWeight,
+                                $"本地启动资源就绪（{result.LocalResourceCount} 项）");
+                            Debug.Log($"[Boot] 本地启动资源加载完成并持有：{result.LocalResourceCount} 项。");
+                        }
+                        else
+                        {
+                            result.LocalResourcesFailed = true;
+                            AddWarning(result, "加载本地启动资源失败：" + DescribeError(localLoadHandle.OperationException));
+                            Release(localLoadHandle);
+                        }
+                    }
+                }
+
+                Release(localLocationHandle);
             }
 
 #if UNITY_EDITOR && !BOOT_REMOTE_UPDATE_IN_EDITOR
@@ -188,7 +400,220 @@ namespace Game.AOT.Boot
             yield break;
 #endif
 
-            // 2) 手动检查远端 catalog 是否有更新。
+            // 6) 检查并更新远端 catalog（catalog 永远走服务器，种子不参与）。
+            yield return CheckAndUpdateCatalog(options, result);
+
+            // 7) 种子判定：远端无更新（或检查/更新失败但 locator 仍是本地 catalog）→ 复制并使用种子 bundle；
+            //    远端已更新 → 丢弃旧种子，本次走远端下载。
+            if (seed != null && seed.Prepared && !result.CatalogUpdated)
+            {
+                Report(BootStage.InstallingSeed, 0f, SeedBase + SeedWeight, "复制种子 bundle");
+                yield return SeedInstaller.InstallBundles(
+                    seed,
+                    (progress, message) => Report(BootStage.InstallingSeed, progress, SeedBase + SeedWeight, message),
+                    null);
+                seedTransform = SeedInstaller.CreateIdTransform(seed.BundlePathsByName);
+                result.SeedInstalled = seedTransform != null;
+                result.SeedBundleCount = seed.BundleCount;
+                if (!string.IsNullOrEmpty(seed.Error))
+                    AddWarning(result, "种子 bundle 未完全就绪（缺的回退下载）：" + seed.Error);
+            }
+            else if (seed != null && seed.Superseded)
+            {
+                Debug.Log("[Boot] 沙盒缓存已是更新版本，本次不使用本地种子。");
+            }
+            else if (seed != null && result.CatalogUpdated)
+            {
+                SeedInstaller.Discard(seed);
+                AddWarning(result, "远端 catalog 已更新，本次不使用本地种子（走远端下载）。");
+            }
+
+            // 追加种子映射后再进入下载阶段（命中种子的包会被解析成本地文件，下载大小视为 0）。
+            InstallAddressTransform(seedTransform, remoteTransform);
+
+            // 8) 只下载 mustDownload 标签的资源组。
+            yield return DownloadMustDownload(options, result);
+
+            // 7) 加载热更 dll（mustDownload 下载完成之后），并反射调用热更业务入口。
+            var hotUpdateAddresses = options.hotUpdateAssemblyAddresses;
+            if (HotUpdateAssemblies.Count > 0)
+            {
+                Report(BootStage.LoadingHotUpdate, 1f, 1f, "热更程序集已加载（跳过重复加载）");
+            }
+            else if (hotUpdateAddresses == null || hotUpdateAddresses.Length == 0)
+            {
+                Report(BootStage.LoadingHotUpdate, 1f, 1f, "未配置热更程序集地址（跳过）");
+                Debug.Log("[Boot] 未配置热更程序集地址，跳过热更 dll 加载。");
+            }
+            else
+            {
+                for (var index = 0; index < hotUpdateAddresses.Length; index++)
+                {
+                    var address = hotUpdateAddresses[index];
+                    var stageProgress = (index + 1f) / hotUpdateAddresses.Length;
+                    Report(BootStage.LoadingHotUpdate, index / (float)hotUpdateAddresses.Length,
+                        HotUpdateBase + HotUpdateWeight * stageProgress, $"加载热更 dll（{index + 1}/{hotUpdateAddresses.Length}）");
+
+                    AsyncOperationHandle<TextAsset> dllHandle = default;
+                    string failure = null;
+                    try
+                    {
+                        dllHandle = Addressables.LoadAssetAsync<TextAsset>(address);
+                    }
+                    catch (Exception exception)
+                    {
+                        failure = exception.Message;
+                    }
+
+                    if (failure == null && dllHandle.IsValid())
+                    {
+                        while (!dllHandle.IsDone)
+                            yield return null;
+
+                        if (dllHandle.Status == AsyncOperationStatus.Succeeded && dllHandle.Result != null)
+                        {
+                            if (HotUpdateAssemblies.TryLoad(dllHandle.Result.name, dllHandle.Result.bytes, out var assemblyName, out var loadError))
+                            {
+                                result.HotUpdateAssemblyCount++;
+                                Debug.Log($"[Boot] 热更程序集已加载：{assemblyName}（{dllHandle.Result.bytes.Length / 1024} KB）");
+                            }
+                            else
+                            {
+                                failure = loadError;
+                            }
+                        }
+                        else
+                        {
+                            failure = DescribeError(dllHandle.OperationException);
+                        }
+
+                        Release(dllHandle);
+                    }
+
+                    if (failure != null)
+                        AddWarning(result, $"热更 dll 加载失败（{address}）：{failure}");
+                }
+
+                if (result.HotUpdateAssemblyCount > 0)
+                {
+                    result.HotUpdateLoaded = true;
+                    if (!string.IsNullOrEmpty(options.hotUpdateEntryType))
+                    {
+                        if (HotUpdateAssemblies.TryInvokeEntry(
+                                options.hotUpdateEntryType, options.hotUpdateEntryMethod,
+                                out var entryResult, out var entryError))
+                        {
+                            result.HotUpdateEntryInvoked = true;
+                            result.HotUpdateEntryResult = entryResult;
+                            Debug.Log($"[Boot] 热更入口已执行：{options.hotUpdateEntryType}.{options.hotUpdateEntryMethod} -> {entryResult}");
+                        }
+                        else
+                        {
+                            AddWarning(result, "热更入口调用失败：" + entryError);
+                        }
+                    }
+                }
+                else
+                {
+                    AddWarning(result, "没有加载到任何热更程序集。");
+                }
+
+                Report(BootStage.LoadingHotUpdate, 1f, 1f,
+                    result.HotUpdateEntryInvoked ? "热更业务已启动" : "热更 dll 已加载");
+            }
+        }
+
+        /// <summary>读取 StreamingAssets 里的 AOT 补充元数据清单，逐个 LoadMetadataForAOTAssembly。</summary>
+        private static IEnumerator LoadAotMetadata(BootOptions options, BootResult result)
+        {
+            var folderName = string.IsNullOrEmpty(options.aotMetadataFolder)
+                ? AotMetadataLoader.DefaultFolderName
+                : options.aotMetadataFolder;
+            var targetFolder = AotMetadataLoader.ResolveBuildTargetFolder();
+            if (string.IsNullOrEmpty(targetFolder))
+            {
+                Report(BootStage.LoadingAotMetadata, 1f, AotBase + AotWeight, "当前平台无 AOT 补充元数据（跳过）");
+                Debug.Log("[Boot] 当前平台没有对应的 AOT 元数据目录，跳过。");
+                yield break;
+            }
+
+            Report(BootStage.LoadingAotMetadata, 0f, AotBase, $"读取 AOT 元数据清单（{targetFolder}）");
+            string manifestText = null;
+            string error = null;
+            yield return AotMetadataLoader.ReadText(
+                AotMetadataLoader.GetManifestUrl(folderName, targetFolder),
+                text => manifestText = text,
+                e => error = e);
+
+            if (error != null)
+            {
+                Report(BootStage.LoadingAotMetadata, 1f, AotBase + AotWeight, "没有 AOT 补充元数据（跳过）");
+                Debug.Log($"[Boot] 没有 AOT 补充元数据清单（StreamingAssets/{folderName}/{targetFolder}），跳过。原因：{error}");
+                yield break;
+            }
+
+            AotMetadataManifest manifest = null;
+            try
+            {
+                manifest = JsonUtility.FromJson<AotMetadataManifest>(manifestText);
+            }
+            catch (Exception exception)
+            {
+                error = exception.Message;
+            }
+
+            if (manifest == null || manifest.files == null || manifest.files.Length == 0)
+            {
+                Report(BootStage.LoadingAotMetadata, 1f, AotBase + AotWeight, "AOT 清单为空（跳过）");
+                Debug.Log("[Boot] AOT 元数据清单为空或解析失败，跳过。" + (error ?? string.Empty));
+                yield break;
+            }
+
+            for (var index = 0; index < manifest.files.Length; index++)
+            {
+                var fileName = manifest.files[index];
+                var stageProgress = (index + 1f) / manifest.files.Length;
+                Report(BootStage.LoadingAotMetadata, index / (float)manifest.files.Length,
+                    AotBase + AotWeight * stageProgress, $"加载 AOT 补充元数据（{index + 1}/{manifest.files.Length}）");
+
+                byte[] dllBytes = null;
+                error = null;
+                yield return AotMetadataLoader.ReadBytes(
+                    AotMetadataLoader.GetDllUrl(folderName, targetFolder, fileName),
+                    data => dllBytes = data,
+                    e => error = e);
+
+                if (error != null || dllBytes == null || dllBytes.Length == 0)
+                {
+                    AddWarning(result, $"AOT 补充元数据读取失败（{fileName}）：{error ?? "空文件"}");
+                    continue;
+                }
+
+                try
+                {
+                    var code = RuntimeApi.LoadMetadataForAOTAssembly(dllBytes, HomologousImageMode.SuperSet);
+                    if (code == LoadImageErrorCode.OK)
+                        result.AotMetadataCount++;
+                    else
+                        AddWarning(result, $"AOT 补充元数据加载失败（{fileName}）：{code}");
+                }
+                catch (Exception exception)
+                {
+                    AddWarning(result, $"AOT 补充元数据加载失败（{fileName}）：{exception.Message}");
+                }
+            }
+
+            Report(BootStage.LoadingAotMetadata, 1f, AotBase + AotWeight,
+                result.AotMetadataCount > 0 ? $"AOT 元数据就绪（{result.AotMetadataCount} 个）" : "AOT 元数据为空");
+            if (result.AotMetadataCount > 0)
+                Debug.Log($"[Boot] AOT 补充元数据已加载 {result.AotMetadataCount}/{manifest.files.Length} 个（StreamingAssets/{folderName}/{targetFolder}）。");
+        }
+
+
+        /// <summary>检查并更新远端 catalog（不下载资源；早退只结束本阶段）。</summary>
+        private static IEnumerator CheckAndUpdateCatalog(BootOptions options, BootResult result)
+        {
+            // 6) 手动检查远端 catalog 是否有更新。
             var checkAttempts = Math.Max(1, options.catalogUpdateMaxAttempts);
             var catalogsToUpdate = new List<string>();
             var checkSucceeded = false;
@@ -239,7 +664,7 @@ namespace Game.AOT.Boot
                 yield break;
             }
 
-            // 3) 有更新时更新 catalog（原地替换 locator；之后的 label location 才来自新 catalog）。
+            // 7) 有更新时更新 catalog（原地替换 locator；之后的 label location 才来自新 catalog）。
             if (catalogsToUpdate.Count > 0)
             {
                 var updateAttempts = Math.Max(1, options.catalogUpdateMaxAttempts);
@@ -296,7 +721,18 @@ namespace Game.AOT.Boot
                 Debug.Log("[Boot] 远端 catalog 无更新。");
             }
 
-            // 4) 只下载 mustDownload 标签的资源组。
+        }
+
+        /// <summary>按 mustDownload 标签下载（catalog 同步失败的场景直接跳过，避免用旧 catalog 下载不一致的包）。</summary>
+        private static IEnumerator DownloadMustDownload(BootOptions options, BootResult result)
+        {
+            if (result.CatalogCheckFailed || result.CatalogUpdateFailed)
+            {
+                AddWarning(result, "catalog 未同步成功，跳过 mustDownload 下载。");
+                yield break;
+            }
+
+            // 8) 只下载 mustDownload 标签的资源组。
             Report(BootStage.DownloadingMustDownload, 0f, DownloadBase, "查询 mustDownload 资源");
             AsyncOperationHandle<IList<IResourceLocation>> locationsHandle = default;
             try
@@ -421,6 +857,29 @@ namespace Game.AOT.Boot
                 result.MustDownloadFailed = true;
                 AddWarning(result, "mustDownload 下载失败，已跳过并继续启动；可由后续 Loading UI/重试入口决定是否重新下载。");
             }
+        }
+
+        private static void InstallAddressTransform(Func<string, string> seedTransform, Func<string, string> remoteTransform)
+        {
+            var combined = CombineIdTransforms(seedTransform, remoteTransform);
+            if (combined == null)
+                return;
+
+            Addressables.InternalIdTransformFunc = location => combined(location != null ? location.InternalId : null);
+        }
+
+        private static Func<string, string> CombineIdTransforms(params Func<string, string>[] transforms)
+        {
+            var active = transforms.Where(transform => transform != null).ToArray();
+            if (active.Length == 0)
+                return null;
+
+            return internalId =>
+            {
+                foreach (var transform in active)
+                    internalId = transform(internalId);
+                return internalId;
+            };
         }
 
         private static IEnumerator Wait(AsyncOperationHandle handle, BootStage stage, float baseProgress, float weight, string message)

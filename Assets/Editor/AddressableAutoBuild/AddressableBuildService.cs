@@ -137,6 +137,13 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
                 return execution;
             }
 
+            var aotMetadata = AotMetadataPreprocessor.Run();
+            if (!aotMetadata.Succeeded)
+            {
+                execution.error = string.Join("\n", aotMetadata.errors);
+                return execution;
+            }
+
             var plan = AddressableBuildPlanner.CreatePlan(config);
             execution.plan = plan;
             if (!plan.IsValid)
@@ -154,6 +161,7 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
 
             try
             {
+                ValidatePlayerVersionOverride(settings);
                 AddressablePlanApplier.Apply(config, plan);
                 var analyzeResult = AddressableDuplicateAnalyzeService.Analyze(settings);
                 execution.analyzeReportPath = analyzeResult.reportPath;
@@ -212,6 +220,27 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
             var result = Build(config);
             if (!result.succeeded)
                 throw new InvalidOperationException(result.error);
+        }
+
+        /// <summary>
+        /// catalog 文件名前缀来自 OverridePlayerVersion，必须是非空固定字面量：
+        /// 留空会退化成 UTC 时间戳（每次构建都变），含 [ ] / { } 变量则随 Profile 变化。
+        /// 版本语义应放在 CDN 的版本目录里，catalog 文件名必须长期稳定（旧包会一直请求这个名字）。
+        /// </summary>
+        private static void ValidatePlayerVersionOverride(AddressableAssetSettings settings)
+        {
+            var raw = settings.OverridePlayerVersion;
+            if (string.IsNullOrWhiteSpace(raw))
+                throw new InvalidOperationException(
+                    "AddressableAssetSettings.OverridePlayerVersion 不能留空：留空会退化成 UTC 时间戳，catalog 文件名每次构建都变。" +
+                    "请填固定字面量，例如 base（catalog_base.json）。");
+
+            if (raw.IndexOf('[') >= 0 || raw.IndexOf('{') >= 0)
+                throw new InvalidOperationException(
+                    $"AddressableAssetSettings.OverridePlayerVersion 必须是固定字面量（当前：{raw}）。" +
+                    "版本语义请放到 CDN 的版本目录，catalog 文件名保持长期稳定。");
+
+            Debug.Log($"[AutoBuild] catalog 文件名：catalog_{raw}.json|.hash（OverridePlayerVersion={raw}）");
         }
 
         private static void SelectFixedNamePackedModeBuilder(AddressableAssetSettings settings)

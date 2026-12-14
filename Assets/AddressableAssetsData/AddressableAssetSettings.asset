@@ -15,9 +15,9 @@ MonoBehaviour:
   m_DefaultGroup: 7e36b5f863d17c54680d11edef7e5573
   m_currentHash:
     serializedVersion: 2
-    Hash: 00000000000000000000000000000000
+    Hash: c760989a612552954131fe836b0b0674
   m_OptimizeCatalogSize: 0
-  m_BuildRemoteCatalog: 0
+  m_BuildRemoteCatalog: 1
   m_BundleLocalCatalog: 0
   m_CatalogRequestsTimeout: 0
   m_DisableCatalogUpdateOnStart: 1
@@ -35,14 +35,14 @@ MonoBehaviour:
   m_CheckForContentUpdateRestrictionsOption: 0
   m_MonoScriptBundleCustomNaming: 
   m_RemoteCatalogBuildPath:
-    m_Id: 
+    m_Id: 81d8b568ff236c54d86c868d29d64542
   m_RemoteCatalogLoadPath:
-    m_Id: 
+    m_Id: 4fbda9a198dac1248a855487aaa59dab
   m_ContentStateBuildPathProfileVariableName: 
   m_CustomContentStateBuildPath: 
   m_ContentStateBuildPath: 
   m_BuildAddressablesWithPlayerBuild: 0
-  m_overridePlayerVersion: '[UnityEditor.PlayerSettings.bundleVersion]'
+  m_overridePlayerVersion: base
   m_GroupAssets:
   - {fileID: 11400000, guid: f52528b00be61404697ce2960adfd423, type: 2}
   - {fileID: 11400000, guid: 8399df18154829d43a5adeabe746917f, type: 2}
@@ -60,6 +60,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 385de881da24e3e47943c9a107014c6e, type: 2}
   - {fileID: 11400000, guid: 4c2972c7b9cd54641853a9eef97b979e, type: 2}
   - {fileID: 11400000, guid: 056f5b32f48d05b46bee9f841447c2b5, type: 2}
+  - {fileID: 11400000, guid: 7ac0458c097c49779b97d44950c6d1cb, type: 2}
   m_BuildSettings:
     m_CompileScriptsInVirtualMode: 0
     m_CleanupStreamingAssetsAfterBuilds: 1
@@ -80,7 +81,7 @@ MonoBehaviour:
       - m_Id: 81d8b568ff236c54d86c868d29d64542
         m_Value: ServerData/[BuildTarget]
       - m_Id: 4fbda9a198dac1248a855487aaa59dab
-        m_Value: http://127.0.0.1:8080
+        m_Value: http://[PrivateIpAddress]:[HostingServicePort]
     m_ProfileEntryNames:
     - m_Id: 3e051ff8c83a1a2458ae004ec975f460
       m_Name: BuildTarget
@@ -115,10 +116,13 @@ MonoBehaviour:
     - type:Shader
     - type:UI
     - type:VFX
+    - loadOnBoot
+    - type:AotMetadata
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: 28252bff680ea5047930df4701908816, type: 2}
-  m_InitializationObjects: []
+  m_InitializationObjects:
+  - {fileID: 11400000, guid: 3a02132f01e74a08894ed5fad83fe05e, type: 2}
   m_CertificateHandlerType:
     m_AssemblyName: 
     m_ClassName: 

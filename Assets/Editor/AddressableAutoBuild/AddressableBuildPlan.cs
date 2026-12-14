@@ -22,6 +22,7 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
         public bool remote;
         public bool staticContent;
         public bool mustDownload;
+        public bool loadOnBoot;
         public long sourceSizeBytes;
         public float maximumSourceSizeMB;
         public readonly List<AddressablePlanEntry> entries = new List<AddressablePlanEntry>();
