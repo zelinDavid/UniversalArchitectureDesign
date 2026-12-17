@@ -38,7 +38,7 @@ namespace UniversalArchitectureDesign.AgentBridge
         /// 桥接版本闸门：请求里的 bridgeVersion 必须与当前已编译的脚本一致，否则拒绝执行并保留请求。
         /// 避免"我改了桥接代码但 Unity 还没重编译，就先把请求消费掉"这类问题。
         /// </summary>
-        private const string BridgeVersion = "2026-12-14-seed5";
+        private const string BridgeVersion = "2026-12-17-mcp2";
 
         private static double nextCheckTime;
         private static string lastRejectedVersion;
@@ -136,6 +136,9 @@ namespace UniversalArchitectureDesign.AgentBridge
                 case "aot-setup":
                     RunAotSetup();
                     break;
+                case "mcp-autostart":
+                    RunMcpAutoStart();
+                    break;
                 default:
                     RunBuild(string.Equals(ReadField(request, "thenPlayVerify"), "true", StringComparison.OrdinalIgnoreCase));
                     break;
@@ -143,6 +146,30 @@ namespace UniversalArchitectureDesign.AgentBridge
         }
 
         // ---------------- 构建任务 ----------------
+
+        /// <summary>
+        /// 打开 MCP for Unity 的 HTTP 自动启动开关并触发一次域重载：
+        /// 重载后 HttpAutoStartHandler 会自动拉起本地 MCP 服务并连接 Unity 桥。
+        /// </summary>
+        private static void RunMcpAutoStart()
+        {
+            try
+            {
+                EditorPrefs.SetBool("MCPForUnity.UseHttpTransport", true);
+                EditorPrefs.SetBool("MCPForUnity.AutoStartOnLoad", true);
+                EditorPrefs.SetString("MCPForUnity.HttpUrl", "http://127.0.0.1:8080");
+                Debug.Log("[AgentBridge] 已开启 MCP for Unity 自动启动（UseHttpTransport=true，AutoStartOnLoad=true，HttpUrl=http://127.0.0.1:8080），即将触发域重载。");
+                WriteResult("{\n  \"task\": \"mcp-autostart\",\n  \"succeeded\": true,\n  \"httpUrl\": \"http://127.0.0.1:8080\"\n}\n");
+                File.Delete(RequestPath);
+                EditorUtility.RequestScriptReload();
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                WriteResult("{\n  \"task\": \"mcp-autostart\",\n  \"succeeded\": false,\n  \"error\": " + Quote(exception.Message) + "\n}\n");
+                File.Delete(RequestPath);
+            }
+        }
 
         private static void RunBuild(bool thenPlayVerify)
         {
@@ -630,7 +657,7 @@ namespace UniversalArchitectureDesign.AgentBridge
     public sealed class AgentPlayVerifyBehaviour : MonoBehaviour
     {
         private const string HostToken = ":HostingServicePort";
-        private const string TestBase = "http://127.0.0.1:8080";
+        private const string TestBase = "http://127.0.0.1:8090";
 
         private void Awake()
         {

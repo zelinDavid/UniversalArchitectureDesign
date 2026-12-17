@@ -16,7 +16,7 @@ namespace Game.AOT.Boot
     public sealed class HardcodedRemoteAddressProvider : IRemoteAddressProvider
     {
         /// <summary>写死的远端前缀（测试用，发布前必须替换）。</summary>
-        public string RemoteLoadPath = "http://127.0.0.1:8080/";
+        public string RemoteLoadPath = "http://127.0.0.1:8090/";
 
         public bool TryResolve(out string remoteLoadPath, out string error)
         {

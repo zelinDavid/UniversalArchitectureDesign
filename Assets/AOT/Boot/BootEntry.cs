@@ -35,7 +35,7 @@ namespace Game.AOT.Boot
         public bool useRemoteAddress = true;
 
         [Header("首包种子")]
-        [Tooltip("安装首包种子：把 StreamingAssets 里的远端内容种子复制到沙盒，减少首启下载。")]
+        [Tooltip("首包种子：首次启动（缓存目录没有导入完成标记）时，把 bundle 地址映射到 StreamingAssets，由 Addressables 导入引擎缓存，避免首启重复下载。")]
         public bool installSeed = true;
 
         [Tooltip("种子目录（StreamingAssets 下的子目录名）。")]

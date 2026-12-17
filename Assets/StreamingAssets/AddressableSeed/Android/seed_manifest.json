@@ -1,13 +1,13 @@
 {
     "formatVersion": 1,
-    "generatedAt": "2026-12-14T14:30:20.0881571+08:00",
+    "generatedAt": "2026-12-15T11:17:10.9116698+08:00",
     "buildTarget": "Android",
-    "remoteLoadPath": "http://192.168.10.62:HostingServicePort",
+    "remoteLoadPath": "http://192.168.10.69:HostingServicePort",
     "files": [
         {
             "relativePath": "Remote/atlas_mutual.bundle",
             "remoteRelativePath": "atlas_mutual.bundle",
-            "remoteUrl": "http://192.168.10.62:HostingServicePort/atlas_mutual.bundle",
+            "remoteUrl": "http://192.168.10.69:HostingServicePort/atlas_mutual.bundle",
             "kind": "Bundle",
             "sizeBytes": 6167,
             "sha256": "e7ca5399ba171f0616ad1cbabcc0c99d761dfcd57c32182e19fd336714b0bf81"
@@ -15,7 +15,7 @@
         {
             "relativePath": "Remote/audio_sfx.bundle",
             "remoteRelativePath": "audio_sfx.bundle",
-            "remoteUrl": "http://192.168.10.62:HostingServicePort/audio_sfx.bundle",
+            "remoteUrl": "http://192.168.10.69:HostingServicePort/audio_sfx.bundle",
             "kind": "Bundle",
             "sizeBytes": 4953,
             "sha256": "da708edfe03469be8da72a8029f376ed4766dd91d3e2f736cd249f48d8393bc8"
@@ -23,23 +23,23 @@
         {
             "relativePath": "Remote/catalog_base.hash",
             "remoteRelativePath": "catalog_base.hash",
-            "remoteUrl": "http://192.168.10.62:HostingServicePort/catalog_base.hash",
+            "remoteUrl": "http://192.168.10.69:HostingServicePort/catalog_base.hash",
             "kind": "CatalogHash",
             "sizeBytes": 32,
-            "sha256": "2eb3a558c48fe4beed36e3c43fa02e42fff6bb4ef61f835da71faf84988d32fa"
+            "sha256": "fae4f719ae05d38436833624c605111f947eb643bf40f797d342bb848d1cf8f8"
         },
         {
             "relativePath": "Remote/catalog_base.json",
             "remoteRelativePath": "catalog_base.json",
-            "remoteUrl": "http://192.168.10.62:HostingServicePort/catalog_base.json",
+            "remoteUrl": "http://192.168.10.69:HostingServicePort/catalog_base.json",
             "kind": "Catalog",
-            "sizeBytes": 32302,
-            "sha256": "102375495ccfecf214b1cbd2813b25dd8e373fc1a1bf641d2ab871dd7a030548"
+            "sizeBytes": 32266,
+            "sha256": "2658c0e033c53afbce0a7ec72179a7b1f2c4c5c16fa63525676145b85c9fe897"
         },
         {
             "relativePath": "Remote/common_sampleline.bundle",
             "remoteRelativePath": "common_sampleline.bundle",
-            "remoteUrl": "http://192.168.10.62:HostingServicePort/common_sampleline.bundle",
+            "remoteUrl": "http://192.168.10.69:HostingServicePort/common_sampleline.bundle",
             "kind": "Bundle",
             "sizeBytes": 4071,
             "sha256": "c6b0a4a184499119b3c7ff67deadd61e42755ff541622fb0da904a2f9fd14e30"
@@ -47,7 +47,7 @@
         {
             "relativePath": "Remote/environment_dice.bundle",
             "remoteRelativePath": "environment_dice.bundle",
-            "remoteUrl": "http://192.168.10.62:HostingServicePort/environment_dice.bundle",
+            "remoteUrl": "http://192.168.10.69:HostingServicePort/environment_dice.bundle",
             "kind": "Bundle",
             "sizeBytes": 772768,
             "sha256": "c3b858e62b2f11e5c4f5952ece0d084500560da754b8599958d52a28f25d6260"
@@ -55,15 +55,15 @@
         {
             "relativePath": "Remote/hotupdatedll_game_hotupdate.bundle",
             "remoteRelativePath": "hotupdatedll_game_hotupdate.bundle",
-            "remoteUrl": "http://192.168.10.62:HostingServicePort/hotupdatedll_game_hotupdate.bundle",
+            "remoteUrl": "http://192.168.10.69:HostingServicePort/hotupdatedll_game_hotupdate.bundle",
             "kind": "Bundle",
-            "sizeBytes": 8508,
-            "sha256": "051cc28ec5326d637db99c1a0c81e2c6caccb5e8ba69d19b81315e0b5e2af1ba"
+            "sizeBytes": 8509,
+            "sha256": "c6c72448436e4bdd052aa11bd40a7755f84bbe0e349a4239c94ec6ccac1299ef"
         },
         {
             "relativePath": "Remote/hotupdatedll_ymkj_app.bundle",
             "remoteRelativePath": "hotupdatedll_ymkj_app.bundle",
-            "remoteUrl": "http://192.168.10.62:HostingServicePort/hotupdatedll_ymkj_app.bundle",
+            "remoteUrl": "http://192.168.10.69:HostingServicePort/hotupdatedll_ymkj_app.bundle",
             "kind": "Bundle",
             "sizeBytes": 3947047,
             "sha256": "40ce59c14eb47895fb0cc3ab594cc1bbb9010c341f2eba445bb8edc74550bb15"
@@ -71,7 +71,7 @@
         {
             "relativePath": "Remote/model_ymkjbox.bundle",
             "remoteRelativePath": "model_ymkjbox.bundle",
-            "remoteUrl": "http://192.168.10.62:HostingServicePort/model_ymkjbox.bundle",
+            "remoteUrl": "http://192.168.10.69:HostingServicePort/model_ymkjbox.bundle",
             "kind": "Bundle",
             "sizeBytes": 8670,
             "sha256": "ffeada53c47f210ca6d4344a39b1d97a44c4e58ca0c3d343472566cd37100d57"
@@ -79,7 +79,7 @@
         {
             "relativePath": "Remote/prefab_male.bundle",
             "remoteRelativePath": "prefab_male.bundle",
-            "remoteUrl": "http://192.168.10.62:HostingServicePort/prefab_male.bundle",
+            "remoteUrl": "http://192.168.10.69:HostingServicePort/prefab_male.bundle",
             "kind": "Bundle",
             "sizeBytes": 1724,
             "sha256": "6a86bbb8784631606f098e8e84e6b264a060e4359eb578abbb26fb344bf0f953"
@@ -87,7 +87,7 @@
         {
             "relativePath": "Remote/scene_transition.bundle",
             "remoteRelativePath": "scene_transition.bundle",
-            "remoteUrl": "http://192.168.10.62:HostingServicePort/scene_transition.bundle",
+            "remoteUrl": "http://192.168.10.69:HostingServicePort/scene_transition.bundle",
             "kind": "Bundle",
             "sizeBytes": 5049,
             "sha256": "15b530dab60db038435d3af19009db2536f76067208d59f4561284394c6e12a7"
@@ -95,7 +95,7 @@
         {
             "relativePath": "Remote/ui_icononmap.bundle",
             "remoteRelativePath": "ui_icononmap.bundle",
-            "remoteUrl": "http://192.168.10.62:HostingServicePort/ui_icononmap.bundle",
+            "remoteUrl": "http://192.168.10.69:HostingServicePort/ui_icononmap.bundle",
             "kind": "Bundle",
             "sizeBytes": 7307,
             "sha256": "a6c02ef9b98486acf761d916f7494ab3e46899b56629761a042ae4e1f49845ff"
@@ -103,7 +103,7 @@
         {
             "relativePath": "Remote/vfx_particlelizi.bundle",
             "remoteRelativePath": "vfx_particlelizi.bundle",
-            "remoteUrl": "http://192.168.10.62:HostingServicePort/vfx_particlelizi.bundle",
+            "remoteUrl": "http://192.168.10.69:HostingServicePort/vfx_particlelizi.bundle",
             "kind": "Bundle",
             "sizeBytes": 39348,
             "sha256": "cb2d4ad73f90a97c02316ac22566cacfafb6184626400ffd23f210ce01659ee0"

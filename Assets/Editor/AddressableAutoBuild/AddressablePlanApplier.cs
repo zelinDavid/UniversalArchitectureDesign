@@ -168,6 +168,11 @@ namespace UniversalArchitectureDesign.Editor.AddressableAutoBuild
             bundled.IncludeLabelsInCatalog = true;
             bundled.InternalBundleIdMode = BundledAssetGroupSchema.BundleInternalIdMode.GroupGuidProjectIdHash;
 
+            // Remote 组：首启会把 bundle 地址改写成 StreamingAssets（Android 为 jar:file://），
+            // 打开此开关后 AssetBundleProvider 走 UnityWebRequest + CachedAssetBundle，
+            // 把包内资源"下载"进引擎缓存；Local 组保持 LoadFromFile，不绕道 UWR。
+            bundled.UseUnityWebRequestForLocalBundles = desired.remote;
+
             var buildPathName = desired.remote ? AddressableAssetSettings.kRemoteBuildPath : AddressableAssetSettings.kLocalBuildPath;
             var loadPathName = desired.remote ? AddressableAssetSettings.kRemoteLoadPath : AddressableAssetSettings.kLocalLoadPath;
             if (!bundled.BuildPath.SetVariableByName(settings, buildPathName) ||

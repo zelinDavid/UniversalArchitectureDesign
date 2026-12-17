@@ -24,8 +24,9 @@ namespace Game.AOT.Boot
         CheckingCatalogUpdates = 6,
         UpdatingCatalogs = 7,
         DownloadingMustDownload = 8,
-        LoadingHotUpdate = 9,
-        Completed = 10,
+        ImportingSeedResources = 9,
+        LoadingHotUpdate = 10,
+        Completed = 11,
     }
 
     /// <summary>启动流程参数，由入口组件（BootEntry）在 Inspector 上配置。</summary>
@@ -38,7 +39,7 @@ namespace Game.AOT.Boot
         /// <summary>是否启用"服务端下发远端前缀"（当前为测试实现，写死地址；关闭则用构建时烘死地址）。</summary>
         public bool useRemoteAddress = true;
 
-        /// <summary>是否安装首包种子（把 StreamingAssets 里的远端内容种子搬到沙盒，减少首启下载）。</summary>
+        /// <summary>是否安装首包种子（沙盒里没有种子目录时，把 StreamingAssets 里的远端资源复制过去）。</summary>
         public bool installSeed = true;
 
         /// <summary>首包种子目录（StreamingAssets 下的子目录名）。</summary>
@@ -113,10 +114,11 @@ namespace Game.AOT.Boot
         private const float InitializeWeight = 0.10f;
         private const float RemoteAddressWeight = 0.05f;
         private const float AotWeight = 0.10f;
-        private const float SeedWeight = 0.10f;
+        private const float SeedWeight = 0.05f;
         private const float LocalWeight = 0.10f;
-        private const float CheckWeight = 0.10f;
-        private const float UpdateWeight = 0.15f;
+        private const float ImportSeedWeight = 0.15f;
+        private const float CheckWeight = 0.05f;
+        private const float UpdateWeight = 0.10f;
         private const float DownloadWeight = 0.20f;
         private const float HotUpdateWeight = 0.10f;
 
@@ -125,7 +127,8 @@ namespace Game.AOT.Boot
         private const float RemoteAddressBase = SeedBase + SeedWeight;
         private const float InitBase = RemoteAddressBase + RemoteAddressWeight;
         private const float LocalBase = InitBase + InitializeWeight;
-        private const float CheckBase = LocalBase + LocalWeight;
+        private const float ImportSeedBase = LocalBase + LocalWeight;
+        private const float CheckBase = ImportSeedBase + ImportSeedWeight;
         private const float UpdateBase = CheckBase + CheckWeight;
         private const float DownloadBase = UpdateBase + UpdateWeight;
         private const float HotUpdateBase = DownloadBase + DownloadWeight;
@@ -225,28 +228,34 @@ namespace Game.AOT.Boot
             // 1) AOT 补充元数据：随 APK 放在 StreamingAssets（与出包绑定，不走 Addressables），必须早于任何热更代码。
             yield return LoadAotMetadata(options, result);
 
-            // 2) 首包种子（第一步）：只把 StreamingAssets 里的 catalog 播种到沙盒缓存，必须在 Addressables 初始化之前。
-            //    沙盒里若已有"不同版本"的 catalog，则跳过种子、以缓存为准（不降级）。
-            //    bundle 的复制要等和远端 catalog 比对完 hash 之后再决定（见步骤 7）。
+            // 2) 首包种子（Addressables 初始化之前）：首次启动（缓存目录没有导入完成标记）时，
+            //    播种 StreamingAssets 里的 catalog，并把远端 bundle 地址映射到 StreamingAssets；
+            //    非首次启动不映射，直接走远端。
             if (options.installSeed)
             {
-                Report(BootStage.InstallingSeed, 0f, SeedBase, "播种首包 catalog");
+                Report(BootStage.InstallingSeed, 0f, SeedBase, "准备首包种子");
                 yield return SeedInstaller.Prepare(
                     options.seedFolder,
                     (progress, message) => Report(BootStage.InstallingSeed, progress, SeedBase + SeedWeight * progress, message),
                     prepared => seed = prepared);
 
-                if (seed != null && seed.Prepared)
-                    Debug.Log($"[Boot] 首包 catalog 已播种：stamp={seed.Stamp}，catalog={seed.CatalogFileCount}");
-                else if (seed != null && seed.Superseded)
-                    Debug.Log("[Boot] 沙盒 catalog 缓存比种子新，本次不使用种子。");
-                else if (seed != null && seed.Failed)
+                if (seed != null && seed.Failed)
                 {
                     result.SeedError = seed.Error;
-                    AddWarning(result, "首包种子不可用（回退下载）：" + seed.Error);
+                    AddWarning(result, "首包种子不可用（回退远端下载）：" + seed.Error);
+                }
+                else if (seed != null && seed.FirstLaunch && seed.Available)
+                {
+                    seedTransform = SeedInstaller.CreateIdTransform(seed.BundleUrlsByName);
+                    result.SeedBundleCount = seed.BundleCount;
+                    Debug.Log($"[Boot] 首次启动：首包 bundle 映射到 StreamingAssets（{seed.BundleCount} 个），导入后写入缓存。");
+                }
+                else if (seed != null)
+                {
+                    Debug.Log("[Boot] 缓存目录已有首包导入记录，跳过种子映射。");
                 }
 
-                Report(BootStage.InstallingSeed, 1f, SeedBase + SeedWeight, "首包 catalog 处理完成");
+                Report(BootStage.InstallingSeed, 1f, SeedBase + SeedWeight, "首包种子处理完成");
             }
 
             // 3) 远端地址（可选，当前为测试实现）：向 Provider 要前缀，与 location 里的文件名拼接。
@@ -291,7 +300,7 @@ namespace Game.AOT.Boot
                 Report(BootStage.ResolvingRemoteAddress, 1f, RemoteAddressBase + RemoteAddressWeight, "解析远端地址");
             }
 
-            // 4) 安装地址改写链（此时只有服务端前缀；种子映射在 catalog 比对完成后追加）。
+            // 4) 安装地址改写链（首启 = 种子映射 + 服务端前缀；非首启只有服务端前缀）。
             InstallAddressTransform(seedTransform, remoteTransform);
 
             // 4) 初始化 Addressables：只读本地 catalog/缓存，不联网。
@@ -400,38 +409,21 @@ namespace Game.AOT.Boot
             yield break;
 #endif
 
-            // 6) 检查并更新远端 catalog（catalog 永远走服务器，种子不参与）。
+            // 6) 首启导入：地址此时指向 StreamingAssets，DownloadDependencies 会把 mustDownload 的包
+            //    从包内读取并写进引擎缓存（Remote 组已打开 UseUnityWebRequestForLocalBundles）。
+            //    导入完成后立刻切回远端映射，后面的 catalog 比对/差异下载都按远端地址算。
+            if (seedTransform != null)
+            {
+                yield return ImportSeedResources(seed, options, result);
+                seedTransform = null;
+                InstallAddressTransform(null, remoteTransform);
+                Debug.Log("[Boot] 首包导入结束，地址映射已切回远端。");
+            }
+
+            // 7) 检查并更新远端 catalog（catalog 永远走服务器，种子不参与）。
             yield return CheckAndUpdateCatalog(options, result);
 
-            // 7) 种子判定：远端无更新（或检查/更新失败但 locator 仍是本地 catalog）→ 复制并使用种子 bundle；
-            //    远端已更新 → 丢弃旧种子，本次走远端下载。
-            if (seed != null && seed.Prepared && !result.CatalogUpdated)
-            {
-                Report(BootStage.InstallingSeed, 0f, SeedBase + SeedWeight, "复制种子 bundle");
-                yield return SeedInstaller.InstallBundles(
-                    seed,
-                    (progress, message) => Report(BootStage.InstallingSeed, progress, SeedBase + SeedWeight, message),
-                    null);
-                seedTransform = SeedInstaller.CreateIdTransform(seed.BundlePathsByName);
-                result.SeedInstalled = seedTransform != null;
-                result.SeedBundleCount = seed.BundleCount;
-                if (!string.IsNullOrEmpty(seed.Error))
-                    AddWarning(result, "种子 bundle 未完全就绪（缺的回退下载）：" + seed.Error);
-            }
-            else if (seed != null && seed.Superseded)
-            {
-                Debug.Log("[Boot] 沙盒缓存已是更新版本，本次不使用本地种子。");
-            }
-            else if (seed != null && result.CatalogUpdated)
-            {
-                SeedInstaller.Discard(seed);
-                AddWarning(result, "远端 catalog 已更新，本次不使用本地种子（走远端下载）。");
-            }
-
-            // 追加种子映射后再进入下载阶段（命中种子的包会被解析成本地文件，下载大小视为 0）。
-            InstallAddressTransform(seedTransform, remoteTransform);
-
-            // 8) 只下载 mustDownload 标签的资源组。
+            // 8) 只下载 mustDownload 标签的资源组（已在缓存里的同名同 hash 的包不会重复下载）。
             yield return DownloadMustDownload(options, result);
 
             // 7) 加载热更 dll（mustDownload 下载完成之后），并反射调用热更业务入口。
@@ -724,6 +716,102 @@ namespace Game.AOT.Boot
         }
 
         /// <summary>按 mustDownload 标签下载（catalog 同步失败的场景直接跳过，避免用旧 catalog 下载不一致的包）。</summary>
+        /// <summary>
+        /// 首启导入：此时 bundle 地址已被改写成 StreamingAssets URL，DownloadDependencies 会走
+        /// UnityWebRequest + CachedAssetBundle，把包从包内读取并写入引擎缓存。成功后写完成标记。
+        /// </summary>
+        private static IEnumerator ImportSeedResources(SeedInstallResult seed, BootOptions options, BootResult result)
+        {
+            Report(BootStage.ImportingSeedResources, 0f, ImportSeedBase, "导入首包资源到缓存");
+
+            AsyncOperationHandle<IList<IResourceLocation>> locationsHandle = default;
+            try
+            {
+                locationsHandle = Addressables.LoadResourceLocationsAsync(AddressableLabels.MustDownload, typeof(object));
+            }
+            catch (Exception exception)
+            {
+                AddWarning(result, "查询首包资源失败，改用远端下载：" + exception.Message);
+                yield break;
+            }
+
+            yield return Wait(locationsHandle, BootStage.ImportingSeedResources, ImportSeedBase, 0f, "查询首包资源");
+            if (locationsHandle.Status != AsyncOperationStatus.Succeeded)
+            {
+                AddWarning(result, "查询首包资源失败，改用远端下载：" + DescribeError(locationsHandle.OperationException));
+                Release(locationsHandle);
+                yield break;
+            }
+
+            var locations = locationsHandle.Result;
+            if (locations == null || locations.Count == 0)
+            {
+                Debug.Log("[Boot] 没有 mustDownload 资源，跳过首包导入。");
+                Release(locationsHandle);
+                SeedInstaller.MarkImported(seed);
+                Report(BootStage.ImportingSeedResources, 1f, ImportSeedBase + ImportSeedWeight, "首包导入完成");
+                yield break;
+            }
+
+            var attempts = Math.Max(1, options.mustDownloadMaxAttempts);
+            var succeeded = false;
+            for (var attempt = 1; attempt <= attempts; attempt++)
+            {
+                AsyncOperationHandle downloadHandle = default;
+                string failure = null;
+                try
+                {
+                    downloadHandle = Addressables.DownloadDependenciesAsync(locations, false);
+                }
+                catch (Exception exception)
+                {
+                    failure = exception.Message;
+                }
+
+                if (failure == null)
+                {
+                    while (!downloadHandle.IsDone)
+                    {
+                        var percent = downloadHandle.PercentComplete;
+                        Report(BootStage.ImportingSeedResources, percent,
+                            ImportSeedBase + ImportSeedWeight * percent,
+                            $"导入首包资源到缓存（第 {attempt}/{attempts} 次，{percent * 100f:F0}%）");
+                        yield return null;
+                    }
+
+                    if (downloadHandle.Status == AsyncOperationStatus.Succeeded)
+                        succeeded = true;
+                    else
+                        failure = DescribeError(downloadHandle.OperationException);
+                    Release(downloadHandle);
+                }
+
+                if (succeeded)
+                    break;
+
+                AddWarning(result, $"首包资源导入缓存失败（第 {attempt}/{attempts} 次）：{failure}");
+                if (attempt < attempts)
+                    yield return RetryWait(options);
+            }
+
+            Release(locationsHandle);
+
+            Report(BootStage.ImportingSeedResources, 1f, ImportSeedBase + ImportSeedWeight,
+                succeeded ? "首包资源导入缓存完成" : "首包导入失败（回退远端）");
+            if (succeeded)
+            {
+                SeedInstaller.MarkImported(seed);
+                result.SeedInstalled = true;
+                result.SeedBundleCount = seed.BundleCount;
+                Debug.Log($"[Boot] 首包资源已从 StreamingAssets 导入缓存：{seed.BundleCount} 个 bundle。");
+            }
+            else
+            {
+                result.SeedBundleCount = 0;
+                AddWarning(result, "首包资源导入缓存失败，本次改用远端下载。");
+            }
+        }
+
         private static IEnumerator DownloadMustDownload(BootOptions options, BootResult result)
         {
             if (result.CatalogCheckFailed || result.CatalogUpdateFailed)
@@ -862,10 +950,11 @@ namespace Game.AOT.Boot
         private static void InstallAddressTransform(Func<string, string> seedTransform, Func<string, string> remoteTransform)
         {
             var combined = CombineIdTransforms(seedTransform, remoteTransform);
-            if (combined == null)
-                return;
 
-            Addressables.InternalIdTransformFunc = location => combined(location != null ? location.InternalId : null);
+            // 没有任何改写时也要显式清空：首启导入完成后要从"种子映射"切回纯远端。
+            Addressables.InternalIdTransformFunc = combined == null
+                ? null
+                : (Func<IResourceLocation, string>)(location => combined(location != null ? location.InternalId : null));
         }
 
         private static Func<string, string> CombineIdTransforms(params Func<string, string>[] transforms)
